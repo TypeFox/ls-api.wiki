@@ -16,14 +16,19 @@ The utility class LSPLauncher does most of the wiring for you. Here is the code 
 
 ``` java
 LanguageServer myImpl = ... ;
-Launcher<LanguageClient> launcher = Launcher.createLauncher(server, LanguageClient.class, inputstream, outputstream);
+Launcher<LanguageClient> launcher = 
+    Launcher.createLauncher(server, 
+                            LanguageClient.class, 
+                            inputstream, 
+                            outputstream);
 ```
 
 With this we have a Launcher object on which we can obtain the remote proxy. Usually a language server should also implement `LanguageClientAware`, which defines a single method `connect(LanguageClient)` over which you can pass the remote proxy to the language server.
 
 ``` java
 if (myImpl instanceof LanguageClientAware) {
-   ((LanguageClientAware)myImpl).connect(launcher.getRemoteProxy());
+   LanguageClient client = launcher.getRemoteProxy();
+   ((LanguageClientAware)myImpl).connect(client);
 }
 ```
 
@@ -43,9 +48,11 @@ The LSP has extended JSON RPC with support for request cancellation. LSP4J suppo
 
 ``` java
 @Override
-public CompletableFuture<CompletionList> completion(TextDocumentPositionParams position) {
+public CompletableFuture<CompletionList> completion(
+                                         TextDocumentPositionParams position) {
    return CompletableFutures.computeAsync(cancelToken -> {
-      // the actual implementation should check for cancellation like this
+      // the actual implementation should check for 
+      // cancellation like this
       cancelToken.checkCancelled();
       // more code...  and more cancel checking
    });
@@ -56,7 +63,8 @@ The method `checkCancelled` will throw a `CancellationException` in case the req
 If you are on the other side and want to cancel a request you made, you need to call cancel on the returned future :
 
 ``` java
-CompletableFuture<CompletionList> result = languageServer.getTextDocumentService().completion(myparams);
+CompletableFuture<CompletionList> result = languageServer
+                  .getTextDocumentService().completion(myparams);
 // cancel the request
 result.cancel(true);
 ```
