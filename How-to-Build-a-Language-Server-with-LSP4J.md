@@ -2,7 +2,7 @@
 
 A brief description for using LSP4j to develop a language server.
 
-# Implement `LanguageServer`
+# Implement your language server
 
 The first thing you should do is to implement your language server. To do so just implement the interface `org.eclipse.lsp4j.LanguageServer`.
 
